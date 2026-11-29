@@ -95,6 +95,9 @@ tr.click:hover td{background:#faf5ee}
 .form label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
 .form label.full{grid-column:1/-1}
 .form input,.form select{border:1px solid var(--line);border-radius:6px;padding:5px 7px;background:#fff;width:100%}
+.form3{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.form3 label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.form3 input,.form3 select{border:1px solid var(--line);border-radius:6px;padding:5px 7px;background:#fff;width:100%}
 .form input[type=color]{padding:2px;height:30px}
 .actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .actions .btn{border:1px solid var(--line);background:#fff}
@@ -208,7 +211,7 @@ main.drawer-panel #fab{opacity:0;visibility:hidden}
   .menu summary{padding:9px 14px}
   .menu-pop .btn{padding:11px 14px}
   .item{padding:10px 4px 8px}
-  .form input,.form select{font-size:16px;padding:8px 9px}
+  .form input,.form3 input,.form select,.form3 select{font-size:16px;padding:8px 9px}
   .form input[type=color]{height:40px}
   .actions .btn,#fab .btn{min-height:42px;padding:9px 14px}
   td{padding:7px 2px}
@@ -293,7 +296,7 @@ main.drawer-panel #fab{opacity:0;visibility:hidden}
       <button class="btn chip on" data-layer="furn" data-en="Furniture">家具</button>
       <button class="btn chip" data-layer="grid" data-en="Grid">网格</button>
       <button class="btn chip" data-layer="bearing" data-en="Bearing walls">承重墙</button>
-      <button class="btn chip on" data-layer="wallSnap" title="拖动家具时贴墙吸附" data-en-title="Snap furniture to walls while dragging" data-en="Wall snap">贴墙吸附</button>
+      <button class="btn chip on" data-layer="wallSnap" title="拖动家具时自动贴墙、与相邻家具贴齐" data-en-title="Auto-snap to walls and neighbouring furniture" data-en="Auto snap">自动吸附</button>
     </div>
     <div class="grp only3d">
       <button class="btn chip on" data-cut="2.8" data-en="Full walls">全高墙</button>
@@ -316,6 +319,7 @@ main.drawer-panel #fab{opacity:0;visibility:hidden}
       <div class="menu-pop">
         <button class="btn" id="exportPng" data-en="Export image">导出图片</button>
         <button class="btn" id="exportJson" data-en="Export plan JSON">导出方案 JSON</button>
+        <button class="btn" id="saveDefault" data-en="Save as default">保存为默认</button>
         <button class="btn" id="shareLink" data-en="Copy share link">复制分享链接</button>
         <button class="btn" id="importJson" data-en="Import plan">导入方案</button>
         <button class="btn danger" id="reset" data-en="Reset to default">重置为默认方案</button>
@@ -407,7 +411,7 @@ const NAMES_EN = {
   '木质框架床':'Wood-Frame Bed', '皮质软包床':'Leather Bed', '榻榻米床':'Tatami Bed', '推拉门衣柜':'Sliding-Door Wardrobe',
   '皮质三人沙发':'Leather Sofa', '北欧木腿沙发':'Nordic Sofa', '皮质转角沙发':'Leather Corner Sofa', '皮质单人椅':'Leather Armchair',
   '悬浮电视柜':'Floating TV Stand', '木色电视柜':'Wood TV Stand', '岩板茶几':'Stone Coffee Table', '岩板餐桌':'Stone Dining Table',
-  '实木餐桌':'Solid-Wood Table', '现代餐椅':'Modern Chair', '家政边柜':'Entry Side Cabinet',
+  '实木餐桌':'Solid-Wood Table', '现代餐椅':'Modern Chair', '家政边柜':'Entry Side Cabinet', '抽屉柜':'Drawer Chest', '单排抽屉柜':'Narrow Drawer Chest', 'L形悬空桌':'L-Shaped Wall Desk', '投影仪':'Projector', '投影幕布':'Projection Screen', '75 寸电视':'75\" TV',
   '大书架':'Large Bookshelf', '立式钢琴':'Upright Piano', '跑步机':'Treadmill', '阅读椅':'Reading Chair', '茶桌':'Tea Table', '休闲椅':'Lounge Chair',
 };
 const nm = s => LANG === 'en' ? (NAMES_EN[s] ?? s) : LANG === 'zht' ? s2t(s) : s;
@@ -859,7 +863,8 @@ const LIB = [
     ['bed','双人床 1.8m',1800,2000,'#c9d6df'],['bed','双人床 1.5m',1500,2000,'#d8c7dc'],['bed','单人床',1200,2000,'#e8d5b5'],
     ['bed','木质框架床',1800,2100,'#c9a272','wood'],['bed','皮质软包床',1800,2100,'#7a4a3a','leather'],['bed','榻榻米床',1800,2100,'#b9a58c','platform'],
     ['crib','婴儿床',1250,700,'#efe3d0'],['nightstand','床头柜',450,400,'#e8dccb'],['wardrobe','衣柜',2000,600,'#efe6d8'],
-    ['wardrobe','推拉门衣柜',2000,600,'#d9d3c6','slide'],['wardrobe','小衣柜',1200,550,'#efe6d8'],['dresser','梳妆台',1000,450,'#efe6d8'],['desk','书桌',1200,600,'#e2cfb4'],
+    ['wardrobe','推拉门衣柜',2000,600,'#d9d3c6','slide'],['wardrobe','小衣柜',1200,550,'#efe6d8'],['chest','抽屉柜',1000,500,'#e6dccc'],['chest','单排抽屉柜',500,600,'#e6dccc'],['dresser','梳妆台',1000,450,'#efe6d8'],['desk','书桌',1200,600,'#e2cfb4'],
+    ['walldesk','L形悬空桌',2500,700,'#c9a272'],
     ['chair','椅子',450,480,'#cfc6b8'],['bookshelf','书架',800,300,'#e2cfb4'],['baycushion','飘窗垫',520,1800,'#e7dccd'],
     ['sofa','沙发床',1600,900,'#b7c4b0']]},
   {cat:'客厅', items:[
@@ -882,7 +887,7 @@ const LIB = [
     ['shower','淋浴房',900,900,'#e4edf2'],['bathtub','浴缸',1600,750,'#eef3f6'],['washer','洗衣机',600,600,'#e6ebee'],
     ['waterheater','电热水器',800,450,'#f4f4f2'],['cabinet','储物柜',1000,400,'#efe6d8']]},
   {cat:'家电', items:[
-    ['tv','65 寸电视',1450,80,'#1d1d1f'],['tv','55 寸电视',1230,80,'#1d1d1f'],['fridge','对开门冰箱',910,700,'#c9ced3'],
+    ['tv','65 寸电视',1450,80,'#1d1d1f'],['tv','55 寸电视',1230,80,'#1d1d1f'],['tv','75 寸电视',1700,80,'#1d1d1f'],['projector','投影仪',400,400,'#23262a'],['screen','投影幕布',2200,100,'#f4f2ec'],['fridge','对开门冰箱',910,700,'#c9ced3'],
     ['aircon','柜机空调',500,380,'#f6f7f8'],['acwall','挂机空调',900,250,'#f6f7f8'],['dishwasher','洗碗机',600,600,'#c9ced3'],
     ['ovencol','蒸烤箱高柜',600,600,'#efe6d8'],['dryer','烘干机',600,600,'#e6ebee'],['purifier','空气净化器',400,300,'#f4f4f2'],
     ['dishwasher','洗碗机',600,600,'#c9ced3'],
@@ -892,6 +897,12 @@ const LIB = [
     ['piano','立式钢琴',1500,600,'#1f1d1b'],['treadmill','跑步机',800,1800,'#3a3a3c'],['armchair','阅读椅',750,800,'#c9a98a']]},
 ];
 const typeColor = t => { for (const c of LIB) for (const i of c.items) if (i[0]===t) return i[4]; return '#eee'; };
+// 各类型家具的内置高度（米）：「高度」输入框按它等比缩放；不在表里的类型不可改高
+const NAT_H = {bed:1.08, sofa:.73, cornersofa:.82, armchair:.73, beanbag:.4, coffeetable:.43, sidetable:.55, tvstand:1.79, rug:.02,
+  shoecab:1.0, floorlamp:1.6, plant:1.5, crib:.95, nightstand:.5, wardrobe:2.2, chest:.92, dresser:.8, desk:.75, chair:.86, bookshelf:1.8,
+  baycushion:.5, table:.75, roundtable:.75, island:.9, barstool:.7, counter:2.1, base:.86, stove:1.6, ksink:.87, fridge:2.0, cabinet:.85,
+  laundry:2.1, walldesk:.75, bathtub:.56, toilet:.8, vanity:1.96, shower:2.0, washer:.85, waterheater:2.2, tv:1.9, aircon:1.8, acwall:2.5,
+  dishwasher:.81, ovencol:2.1, dryer:.85, purifier:.72, projector:1.16, screen:2.35, piano:1.25, treadmill:1.2, officechair:1.14};
 
 let _n = 1;
 const uid = () => 'f' + Date.now().toString(36) + (_n++);
@@ -1118,6 +1129,15 @@ case 'sofa': case 'armchair': {
     case 'laundry': return rc(x,y,w,d,c) + ln(0,y,0,y+d);
     case 'robotdock': return rc(x,y,w,d,c,'rx="10"') + `<circle cx="0" cy="${d*.26}" r="${m*.32}" fill="#e8e8ea" ${ST}/><circle cx="0" cy="${d*.26}" r="${m*.18}" fill="none" ${ST} stroke-dasharray="3 2"/>`
       + ln(x+40,y+d*.6,x+w-40,y+d*.6,DASH) + rc(x+40,y+d*.64,w-80,d*.3,'none',DASH);
+    case 'chest': { let s = rc(x,y,w,d,c) + ln(x,y+d/3,x+w,y+d/3) + ln(x,y+d*2/3,x+w,y+d*2/3); [-d/3, 0, d/3].forEach(cy2 => s += `<circle cx="0" cy="${cy2}" r="10" fill="#999" ${ST}/>`); return s; }
+    case 'walldesk': {                              // L 形：长边 2500×40 + 短边 700×40，圆弧拐角
+      const x1 = x + w, xK = x + 400, yT = y + 400, rr = 150;
+      let s = pa(`M${x} ${y}H${x1}V${yT}H${xK + rr}Q${xK} ${yT} ${xK} ${yT + rr}V${y+d}H${x}Z`, c);
+      s += pa(`M${x+30} ${y+30}H${x1-30}V${yT-30}H${xK}V${yT+30}H${x+30}Z`, 'none', ST);
+      return s + ln(x+45, y+430, x1-45, y+430, ST);
+    }
+    case 'projector': return rc(x,y,w,d,c,'rx="20"') + `<circle cx="${-w*.18}" cy="0" r="${m*.2}" fill="#111" ${ST}/>` + pa(`M${w*.06} ${-d*.3}L${w*1.6} ${-d*1.2}M${w*.06} 0L${w*1.6} ${-d*1.2}M${w*.06} ${d*.3}L${w*1.6} ${-d*1.2}`, 'none', DASH);
+    case 'screen': return rc(x,y,w,d,c) + rc(x,y,w,Math.max(60,d*.18),shade(c,.55)) + ln(x,y+d*.28,x+w,y+d*.28,DASH);
     case 'stove': {
       let s = rc(x,y,w,d,'#2f2f2f','rx="20"'); const r = m*.26;
       const pts = w/d > 1.4 ? [[-w/4,0],[w/4,0]] : [[-w/4,-d/4],[w/4,-d/4],[-w/4,d/4],[w/4,d/4]];
@@ -1486,12 +1506,19 @@ function furnPanel(f){
   return `<section><h3>${tr('家具属性','Furniture')}</h3>
     <div class="form">
       <label class="full">${tr('名称','Name')}<input id="fName" value="${esc(nm(f.name))}"></label>
-      <label>${tr('宽','Width')} (mm)<input type="number" id="fW" value="${f.w}" min="50" step="10"></label>
-      <label>${tr('深','Depth')} (mm)<input type="number" id="fD" value="${f.d}" min="50" step="10"></label>
-      <label>${tr('中心','Center')} X (mm)<input type="number" id="fX" value="${Math.round(f.cx)}" step="10"></label>
-      <label>${tr('中心','Center')} Y (mm)<input type="number" id="fY" value="${Math.round(f.cy)}" step="10"></label>
+      <div class="form3">
+        <label>${tr('宽','W')} (mm)<input type="number" id="fW" value="${f.w}" min="50" step="10"></label>
+        <label>${tr('深','D')} (mm)<input type="number" id="fD" value="${f.d}" min="50" step="10"></label>
+        <label>${tr('高','H')} (mm)<input type="number" id="fH" value="${Math.round(f.h || (NAT_H[f.type] || 0) * 1000)}" min="0" step="10"></label>
+      </div>
+      <div class="form3">
+        <label>X (mm)<input type="number" id="fX" value="${Math.round(f.cx)}" step="10"></label>
+        <label>Y (mm)<input type="number" id="fY" value="${Math.round(f.cy)}" step="10"></label>
+        <label>Z (mm)<input type="number" id="fZ" value="${Math.round(f.y || 0)}" min="0" step="10"></label>
+      </div>
       <label>${tr('旋转','Rotation')} (°)<input type="number" id="fR" value="${f.rot}" step="15"></label>
       <label>${tr('颜色','Color')}<input type="color" id="fC" value="${f.color}"></label>
+
     </div>
     <div class="muted" style="margin-top:8px">${tr('占地面积','Footprint')} ${fmt(f.w*f.d/1e6)} m²</div>
     <div class="actions">
@@ -1509,6 +1536,8 @@ function bindFurnPanel(f){
   num('#fD', (g,v) => g.d = Math.max(50, Math.round(v)));
   num('#fX', (g,v) => g.cx = v); num('#fY', (g,v) => g.cy = v); num('#fR', (g,v) => g.rot = norm(v));
   $('#fC').onchange = e => upd(g => g.color = e.target.value);
+  num('#fZ', (g, v) => g.y = Math.max(0, v));
+  num('#fH', (g, v) => g.h = Math.max(0, v));
   $('#aRot').onclick = () => rotateSel(90);
   $('#aDup').onclick = duplicateSel;
   $('#aDel').onclick = deleteSel;
@@ -1542,6 +1571,7 @@ function pushOut(f){
 }
 function addItem(it, x, y){
   const [type,name,w,d,color,style] = it, f = F(type,name,Math.round(x/10)*10,Math.round(y/10)*10,w,d,0,color,style);
+if (type === 'walldesk'){ f.y = 710; f.h = 750; }                        // 悬空桌默认挂墙高度
   pushOut(f);
   ui.sel = {kind:'furn', id:f.id};
   mutate(() => type==='rug' ? state.furniture.unshift(f) : state.furniture.push(f));
@@ -1613,6 +1643,14 @@ function snapMove(f, cx, cy){
   for (const r of snapRects()){
     if (!(r[3] < cy-hh-tol || r[1] > cy+hh+tol)) for (const ex of [r[0], r[2]]) for (const c of [ex+hw, ex-hw]) if (Math.abs(c-cx) < bx){ bx = Math.abs(c-cx); nx = c; }
     if (!(r[2] < cx-hw-tol || r[0] > cx+hw+tol)) for (const ey of [r[1], r[3]]) for (const c of [ey+hh, ey-hh]) if (Math.abs(c-cy) < by){ by = Math.abs(c-cy); ny = c; }
+  }
+  // 家具之间的吸附：边对边自动贴齐（并排、对齐），不用反复微调
+  let fx = Math.max(8, 14/view.s), fy = fx;
+  for (const o of state.furniture){
+    if (o === f || o.type === 'rug' || o.type === 'baycushion') continue;
+    const bb = aabb(o), q = [o.cx - bb.hw, o.cy - bb.hh, o.cx + bb.hw, o.cy + bb.hh];
+    if (Math.min(ny + hh, q[3]) - Math.max(ny - hh, q[1]) > 8) for (const ex of [q[0], q[2]]) for (const c of [ex - hw, ex + hw]) if (Math.abs(c - nx) < fx){ fx = Math.abs(c - nx); nx = c; }
+    if (Math.min(nx + hw, q[2]) - Math.max(nx - hw, q[0]) > 8) for (const ey of [q[1], q[3]]) for (const c of [ey - hh, ey + hh]) if (Math.abs(c - ny) < fy){ fy = Math.abs(c - ny); ny = c; }
   }
   return [nx, ny];
 }
@@ -1908,7 +1946,7 @@ function packPlan(){
   const diff = a => { const o = {}; for (const id in d0[a]) if (state.dims[a][id] !== d0[a][id]) o[id] = state.dims[a][id]; return o; };
   return { v:1, x:diff('x'), y:diff('y'),
     // 名字不在家具库里的（比如默认布置里的『双人床』），直接存文字而不是下标
-    f: state.furniture.map(f => { const ni = names.indexOf(f.name); return [types.indexOf(f.type), ni >= 0 ? ni : f.name, Math.round(f.cx), Math.round(f.cy), f.w, f.d, f.rot, f.color === typeColor(f.type) ? '' : f.color, f.style || '']; }),
+    f: state.furniture.map(f => { const ni = names.indexOf(f.name); return [types.indexOf(f.type), ni >= 0 ? ni : f.name, Math.round(f.cx), Math.round(f.cy), f.w, f.d, f.rot, f.color === typeColor(f.type) ? '' : f.color, f.style || '', f.y || 0, f.h || 0]; }),
     r: ROOMS.map(r => { const s = state.rooms[r.id]; return [mats.indexOf(s.mat), s.name === r.name ? '' : s.name]; }),
     w: state.demolished.map(id => +id.slice(1)) };
 }
@@ -1916,7 +1954,7 @@ function unpackPlan(p){
   if (!p || p.v !== 1 || !Array.isArray(p.f) || !Array.isArray(p.r)) throw 0;
   const types = libTypes(), names = libNames(), mats = Object.keys(MATS), rooms = {};
   ROOMS.forEach((r, i) => { rooms[r.id] = {mat: mats[p.r[i]?.[0]] || r.mat, name: p.r[i]?.[1] || r.name}; });
-  const furniture = p.f.map(a => { const type = types[a[0]]; if (!type) throw 0; return {id:uid(), type, name: typeof a[1] === 'number' ? names[a[1]] : String(a[1]), cx:a[2], cy:a[3], w:a[4], d:a[5], rot:a[6], color: a[7] || typeColor(type), style: a[8] || ''}; });
+  const furniture = p.f.map(a => { const type = types[a[0]]; if (!type) throw 0; return {id:uid(), type, name: typeof a[1] === 'number' ? names[a[1]] : String(a[1]), cx:a[2], cy:a[3], w:a[4], d:a[5], rot:a[6], color: a[7] || typeColor(type), style: a[8] || '', y: a[9] || 0, h: a[10] || 0}; });
   return {dims: mergeDims(p), rooms, furniture, demolished: p.w.map(i => 'w' + i), measures: []};
 }
 async function shareLink(){
@@ -2122,6 +2160,14 @@ drawer(null);                                  // 恢复上次的面板收起状
 $('#exportPng').onclick = exportPNG;
 $('#exportJson').onclick = () => download(tr('户型装修方案', 'floor-plan-design') + '.json', new Blob([JSON.stringify(state, null, 2)], {type:'application/json'}));
 $('#shareLink').onclick = shareLink;
+$('#saveDefault').onclick = () => {
+  try {
+    localStorage.setItem('heyue-wangyun-default', JSON.stringify(state));
+    published = JSON.parse(JSON.stringify(state));                                      // 让「重置」不刷新也立即回到这套   // 钉为默认：启动和「重置」都回到这套
+    localStorage.removeItem(STORE);                                         // 清掉自动存档，下次打开从默认方案干净起步
+    toast(tr('已设为默认方案：以后打开和「重置为默认方案」都回到这套', 'Saved as the default — used on open and by Reset'));
+  } catch (e) { toast(tr('保存失败（浏览器存储空间不足）', 'Save failed (browser storage full)')); }
+};
 $('#importJson').onclick = () => $('#fileIn').click();
 $('#fileIn').onchange = e => {
   const file = e.target.files[0]; if (!file) return;
@@ -2155,16 +2201,18 @@ applyStaticLang(); syncFullscreen();
 buildDefs(); buildLib(); booted = true;
 try { localStorage.removeItem('huxing-lang'); } catch (e) {}     // 清掉第一版遗留的语言设置键
 // 同目录如果有 plan.json（自己发布的方案），就用它作默认方案；直接双击打开（file://）时读不到，自动忽略
-Promise.race([
-  fetch('plan.json', {cache:'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null),
-  new Promise(res => setTimeout(() => res(null), 2500)),
-]).then(j => {
-  if (j && Array.isArray(j.furniture)){ published = j; if (!load()) state = baseState(); }
+(async () => {
+  // 已点过「保存为默认」的方案优先；否则依次尝试几个常见的方案文件名（plan.json 优先，其次是直接上传的导出文件原名）
+  try { const s = localStorage.getItem('heyue-wangyun-default'); if (s){ const j = JSON.parse(s); if (j && Array.isArray(j.furniture)) published = j; } } catch (e) {}
+  if (!published) for (const name of ['plan.json', '户型装修方案.json', '户型装修方案 (1).json']){
+    const j = await fetch(encodeURI(name), {cache:'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
+    if (j && Array.isArray(j.furniture)){ published = j; if (!load()) state = baseState(); break; }
+  }
   renderOpenings(); renderDims();
   $('#tip').textContent = TIPS()['2d'];
   fitView(); renderAll();
   if (location.hash.startsWith('#p=')) loadShared();
-});
+})();
 </script>
 <script type="module">
 /* ============================================================
@@ -2443,6 +2491,13 @@ function tableLamp(g, x, y, z, s = 1){
   g.add(lathe([[.13*s, 0], [.1*s, .18*s]], glowMat('#f6ecd9', '#ffdca0', .35), x, y + .26*s, z, 40), blob(.03*s, .03*s, .03*s, glowMat('#fff', '#ffe2b0', 1), x, y + .31*s, z, 12));
 }
 const plate = (g, r, x, y, z) => g.add(lathe([[0, 0], [r*.6, 0], [r*.72, .008], [r, .02]], ceramic({side:THREE.DoubleSide}), x, y, z, 32));
+
+// 各类型家具的内置高度（米）：「高度」输入框按它等比缩放；不在表里的类型不可改高
+const NAT_H = {bed:1.08, sofa:.73, cornersofa:.82, armchair:.73, beanbag:.4, coffeetable:.43, sidetable:.55, tvstand:1.79, rug:.02,
+  shoecab:1.0, floorlamp:1.6, plant:1.5, crib:.95, nightstand:.5, wardrobe:2.2, chest:.92, dresser:.8, desk:.75, chair:.86, bookshelf:1.8,
+  baycushion:.5, table:.75, roundtable:.75, island:.9, barstool:.7, counter:2.1, base:.86, stove:1.6, ksink:.87, fridge:2.0, cabinet:.85,
+  laundry:2.1, walldesk:.75, bathtub:.56, toilet:.8, vanity:1.96, shower:2.0, washer:.85, waterheater:2.2, tv:1.9, aircon:1.8, acwall:2.5,
+  dishwasher:.81, ovencol:2.1, dryer:.85, purifier:.72, projector:1.16, screen:2.35, piano:1.25, treadmill:1.2, officechair:1.14};
 
 /* ======================= 家具模型（局部坐标：背面朝 -z） ======================= */
 function buildFurniture(f){
@@ -2917,6 +2972,43 @@ function buildFurniture(f){
       g.add(rbox(w*.7, .1, d*.6, fabric('#e8ddd0'), -w*.05, .7, 0, .02));
       break;
     }
+    case 'walldesk': {                              // L 形悬空桌：两条 40 深的桌板沿墙成 L（长边 2500、短边 700），圆弧拐角
+      const th = .04, dpt = .4, rr = .15, X = w/2, Z = d/2, xK = -X + dpt, zT = -Z + dpt;
+      const s = new THREE.Shape();
+      s.moveTo(-X, -Z); s.lineTo(X, -Z); s.lineTo(X, zT); s.lineTo(-X + dpt + rr, zT);
+      s.quadraticCurveTo(-X + dpt, zT, -X + dpt, zT + rr); s.lineTo(-X + dpt, Z); s.lineTo(-X, Z); s.lineTo(-X, -Z);
+      const geo = new THREE.ExtrudeGeometry(s, {depth: th, bevelEnabled: false, curveSegments: 24});
+      geo.rotateX(Math.PI/2);
+      const slab = mesh(geo, woodM(c)); slab.position.set(0, .71 + th, 0); g.add(slab);
+      [-w*.3, w*.05, w*.4].forEach(x => g.add(rbox(.06, .3, .06, mat('#2a2a2c'), x, .4, bz + .03, .006)));   // 隐藏托架
+      break;
+    }
+    case 'projector': {                             // 投影仪：吊杆装顶，镜头朝前
+      const body = mat('#23262a', {roughness:.4});
+      g.add(cyl(.015, .015, H - 1.1, metal(), 0, 1.1, 0, 12));                                      // 吊杆
+      g.add(rbox(.36, .12, .32, body, 0, 1.04, 0, .02));                                            // 机身
+      g.add(cyl(.055, .06, .09, mat('#111', {roughness:.08}), 0, 1.1, d*.32, 24));                  // 镜头
+      g.add(box(.16, .012, .2, mat('#3d4145'), 0, 1.11, d*.05));                                    // 散热格栅
+      break;
+    }
+    case 'screen': {                                // 投影幕布：外壳 + 白幕
+      g.add(rbox(w + .04, .1, .07, mat('#2a2a2c', {roughness:.5}), 0, 2.3, bz + .035, .008));       // 外壳
+      g.add(rbox(w, 2.24 - 1.22, .015, mat('#f4f2ec', {roughness:.6}), 0, 1.22, bz + .02));          // 幕布
+      g.add(rbox(w - .06, .02, .012, mat('#8f969b'), 0, 1.22, bz + .028));                           // 幕布下杆
+      break;
+    }
+    case 'chest': {                                // 抽屉柜：落地、高 0.92，台面有小摆件
+      const cm = mat(c, {roughness:.5}), h = .92, fz = d/2 - .02, top = woodM('#c9a27a');
+      g.add(box(w - .04, .09, d - .08, '#4a4641', 0, 0, -.04));                       // 落地踢脚
+      g.add(box(w, h - .09, d - .02, cm, 0, .09, -.01));                              // 柜体
+      const cols = w >= .7 ? 2 : 1, rows = cols === 2 ? 3 : 4;
+      fronts(g, -w/2 + .02, .12, w - .04, h - .18, fz, cols, rows, cm, 'bar');              // 两列三排抽屉
+      g.add(rbox(w + .024, .035, d + .012, top, 0, h, 0, .008));                      // 台面
+      vase(g, -w*.24, h + .035, .02, .06, .2, '#e9e2d6', R);                          // 小花瓶
+      g.add(rbox(.3, .05, .2, woodM('#6b543f'), w*.18, h + .035, -.04, .008), rbox(.22, .04, .16, fabric('#e8ddd0'), w*.18, h + .085, -.04, .01));   // 叠放的书
+      g.add(cyl(.04, .045, .14, ceramic({roughness:.3}), w*.32, h + .035, .08, 16));  // 小陶罐
+      break;
+    }
     case 'purifier': {
       const pm = mat(c, {roughness:.45}), h = .72;
       g.add(rbox(w, h, d, pm, 0, 0, 0, Math.min(w, d)*.2), rbox(w - .05, .006, d - .05, '#8d959b', 0, h - .002, 0, .02));
@@ -2968,7 +3060,8 @@ function buildFurniture(f){
     }
     default: g.add(box(w, .8, d, c));
   }
-  g.position.set(wx(f.cx), 0, wz(f.cy));
+  if (f.h > 0 && NAT_H[f.type]) g.scale.y = Math.max(.2, f.h/1000/NAT_H[f.type]);
+  g.position.set(wx(f.cx), (f.y || 0)/1000, wz(f.cy));
   g.rotation.y = -f.rot * Math.PI/180;       // 平面顺时针旋转 → 绕 Y 轴负向
   g.userData.fid = f.id;
   return g;
